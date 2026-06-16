@@ -1,181 +1,254 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Brinlez · Cuadros de cristal</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Brinlez · Cuadro Glassmorphism</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#ece6da;          /* texto principal, blanco cálido */
-    --ink-dim:#a59f92;      /* texto secundario */
-    --bg:#16140f;           /* fondo, casi negro cálido */
-    --panel:#201d16;        /* tarjetas */
-    --panel-2:#2a261d;      /* campos */
-    --line:#3a352a;         /* hairlines */
-    --clay:#bd8a52;         /* único acento, ocre/arcilla, usado con sobriedad */
-    --clay-dim:#8c6a44;
+    --bg:#0a0a0b;
+    --panel:#141416;
+    --panel-2:#1c1c1f;
+    --line:#2a2a2e;
+    --text:#e9e9ec;
+    --muted:#8a8a92;
+    --accent:#c8a96a;        /* champán cálido */
     --radius:14px;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
-    font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-    -webkit-text-size-adjust:100%;}
-  body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
-  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 64px;}
-  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
-    border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:26px;}
-  .mark{font-weight:700;letter-spacing:.04em;font-size:20px;}
-  .mark b{color:var(--clay);font-weight:700;}
-  .tag{color:var(--ink-dim);font-size:12.5px;letter-spacing:.02em;}
-  .layout{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:26px;align-items:start;}
-  @media (max-width:820px){ .layout{grid-template-columns:1fr;} }
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'JetBrains Mono','SF Mono','Menlo','Consolas',monospace;
+    -webkit-font-smoothing:antialiased;
+    display:flex;
+  }
+  .app{display:flex;width:100%;height:100vh}
+  .panel{
+    width:360px;flex:0 0 360px;
+    background:var(--panel);
+    border-right:1px solid var(--line);
+    padding:24px 22px;overflow-y:auto;
+  }
+  .brand{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+  .brand h1{font-size:15px;letter-spacing:.04em;margin:0;font-weight:700}
+  .brand h1 b{color:var(--accent)}
+  .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block}
+  .sub{color:var(--muted);font-size:11px;margin:0 0 22px;line-height:1.5}
 
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;}
-  .card + .card{margin-top:18px;}
-  .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim);margin:0 0 14px;}
+  .group{margin-bottom:20px}
+  .group > label{display:block;font-size:11px;letter-spacing:.05em;color:var(--muted);
+    text-transform:uppercase;margin-bottom:8px}
+  textarea,input[type=text]{
+    width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);
+    border-radius:10px;padding:11px 12px;font-family:inherit;font-size:13px;resize:vertical;
+    outline:none;transition:border-color .15s;
+  }
+  textarea:focus,input[type=text]:focus{border-color:var(--accent)}
+  textarea{min-height:96px;line-height:1.5}
 
-  label{display:block;font-size:12px;color:var(--ink-dim);margin:0 0 7px;letter-spacing:.02em;}
-  textarea,input[type=text]{width:100%;background:var(--panel-2);color:var(--ink);
-    border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;
-    resize:vertical;line-height:1.5;}
-  textarea{min-height:104px;}
-  textarea:focus,input:focus{outline:2px solid var(--clay);outline-offset:1px;border-color:var(--clay);}
-  .field + .field{margin-top:15px;}
+  .row{display:flex;gap:10px}
+  .row > .group{flex:1}
 
-  .uploader{border:1px dashed var(--line);border-radius:12px;background:var(--panel-2);
-    padding:18px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;}
-  .uploader:hover,.uploader.drag{border-color:var(--clay);background:#2f2a20;}
-  .uploader strong{color:var(--ink);font-weight:500;font-size:13.5px;display:block;}
-  .uploader span{color:var(--ink-dim);font-size:11.5px;display:block;margin-top:5px;}
-  .uploader input{display:none;}
+  .slider-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .slider-head label{font-size:11px;letter-spacing:.05em;color:var(--muted);text-transform:uppercase}
+  .slider-head .val{font-size:11px;color:var(--text);background:var(--panel-2);
+    padding:2px 7px;border-radius:6px;border:1px solid var(--line);min-width:42px;text-align:center}
+  input[type=range]{width:100%;-webkit-appearance:none;height:3px;border-radius:3px;
+    background:var(--line);outline:none;margin:6px 0 0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;
+    border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--panel)}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;
+    background:var(--accent);cursor:pointer;border:2px solid var(--panel)}
 
-  .row{display:flex;gap:8px;}
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
-  .seg button{background:var(--panel-2);color:var(--ink-dim);border:0;padding:9px 14px;font:inherit;
-    font-size:12.5px;cursor:pointer;}
-  .seg button[aria-pressed=true]{background:var(--clay);color:#1a1206;font-weight:500;}
+  select{width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);
+    border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13px;outline:none;cursor:pointer}
 
-  .slider{margin-top:14px;}
-  .slider .head{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-dim);margin-bottom:6px;}
-  .slider .val{color:var(--ink);}
-  input[type=range]{width:100%;accent-color:var(--clay);height:24px;}
+  .seg{display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{flex:1;background:transparent;border:0;color:var(--muted);padding:9px 4px;
+    font-family:inherit;font-size:12px;cursor:pointer;transition:.15s}
+  .seg button.active{background:var(--accent);color:#1a140a;font-weight:600}
 
-  .stage{background:
-      repeating-conic-gradient(#1c1a14 0% 25%, #19170f 0% 50%) 50%/22px 22px;
-    border:1px solid var(--line);border-radius:var(--radius);padding:16px;
-    display:flex;align-items:center;justify-content:center;min-height:320px;}
-  .stage canvas{max-width:100%;max-height:74vh;height:auto;border-radius:6px;
-    box-shadow:0 18px 50px rgba(0,0,0,.45);display:block;}
+  .dropzone{border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;
+    color:var(--muted);font-size:12px;cursor:pointer;transition:.15s;line-height:1.6}
+  .dropzone:hover,.dropzone.drag{border-color:var(--accent);color:var(--text);background:var(--panel-2)}
+  .dropzone b{color:var(--accent);font-weight:600}
+  .filechip{display:none;margin-top:8px;font-size:11px;color:var(--muted);
+    align-items:center;justify-content:space-between;gap:8px}
+  .filechip button{background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline;font-family:inherit;font-size:11px}
 
-  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center;}
-  .btn{appearance:none;border:1px solid var(--clay);background:var(--clay);color:#1a1206;
-    font:inherit;font-weight:600;font-size:13.5px;letter-spacing:.02em;padding:12px 18px;border-radius:10px;cursor:pointer;}
-  .btn:active{transform:translateY(1px);}
-  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:400;}
-  .hint{color:var(--ink-dim);font-size:11.5px;line-height:1.6;margin:12px 2px 0;}
-  .hint code{color:var(--clay);background:#241f17;padding:1px 5px;border-radius:5px;}
-  .err{color:#e0a05a;font-size:12px;margin-top:10px;display:none;}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .sw{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);cursor:pointer;position:relative}
+  .sw.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(200,169,106,.25)}
+  input[type=color]{width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:7px;background:none;cursor:pointer}
+
+  .download{width:100%;background:var(--accent);color:#1a140a;border:0;border-radius:11px;
+    padding:14px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;
+    letter-spacing:.02em;margin-top:6px;transition:.15s}
+  .download:hover{filter:brightness(1.08)}
+  .hint{color:var(--muted);font-size:10.5px;text-align:center;margin-top:10px;line-height:1.5}
+
+  .stage{flex:1;display:flex;align-items:center;justify-content:center;padding:32px;
+    background:radial-gradient(circle at 50% 40%,#161618 0%,#0a0a0b 70%);overflow:auto}
+  .canvas-wrap{box-shadow:0 24px 60px rgba(0,0,0,.55);border-radius:6px;overflow:hidden;max-height:100%}
+  canvas{display:block;max-width:100%;max-height:calc(100vh - 64px);height:auto}
+
+  @media(max-width:860px){
+    .app{flex-direction:column;height:auto}
+    .panel{width:100%;flex:none;border-right:0;border-bottom:1px solid var(--line);order:2}
+    .stage{order:1;min-height:46vh;padding:18px}
+  }
   @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="mark"><b>Brinlez</b> · cuadros de cristal</div>
-    <div class="tag">Sube una imagen, escribe la frase, descarga el PNG.</div>
-  </header>
+<div class="app">
+  <aside class="panel">
+    <div class="brand"><span class="dot"></span><h1><b>Brinlez</b> · cuadro de cristal</h1></div>
+    <p class="sub">Escribe el texto, ajusta el cristal y descarga. El cuadro se centra solo y se adapta a la longitud del texto. Exporta a la resolución nativa de tu imagen.</p>
 
-  <div class="layout">
-    <!-- ====== CONTROLES ====== -->
-    <div>
-      <div class="card">
-        <p class="eyebrow">Imagen de fondo</p>
-        <label class="uploader" id="drop">
-          <strong id="upLabel">Toca para subir una imagen</strong>
-          <span>o arrástrala aquí · JPG o PNG · cualquier tamaño</span>
-          <input type="file" id="file" accept="image/*">
-        </label>
+    <div class="group">
+      <label>Texto</label>
+      <textarea id="text" placeholder="Escribe aquí tu frase...">No controlas los hechos, solo tu juicio sobre ellos.</textarea>
+    </div>
+
+    <div class="group">
+      <label>Firma (opcional)</label>
+      <input type="text" id="author" value="— Brinlez" placeholder="— Brinlez">
+    </div>
+
+    <div class="group">
+      <label>Imagen de fondo</label>
+      <div class="dropzone" id="drop">
+        Arrastra una imagen, <b>pega</b> (Ctrl/Cmd+V)<br>o toca para elegir
       </div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="filechip" id="filechip"><span id="filename"></span><button id="clearimg">quitar</button></div>
+    </div>
 
-      <div class="card">
-        <p class="eyebrow">Texto</p>
-        <div class="field">
-          <label for="body">Frase</label>
-          <textarea id="body" placeholder="Escribe tu frase…">No controlas los hechos, solo tu juicio sobre ellos.</textarea>
-        </div>
-        <div class="field">
-          <label for="sign">Firma</label>
-          <input type="text" id="sign" value="— Brinlez" placeholder="— Brinlez">
-        </div>
-        <div class="field">
-          <label>Alineación</label>
-          <div class="seg" role="group" aria-label="Alineación">
-            <button id="alLeft" aria-pressed="true">Izquierda</button>
-            <button id="alCenter" aria-pressed="false">Centrada</button>
-          </div>
-        </div>
+    <div class="row">
+      <div class="group">
+        <label>Tipografía</label>
+        <select id="font">
+          <option value="monospace">Mono (JetBrains)</option>
+          <option value="serif">Serif elegante</option>
+          <option value="sans">Sans moderna</option>
+        </select>
       </div>
-
-      <div class="card">
-        <p class="eyebrow">Cristal</p>
-        <div class="slider">
-          <div class="head"><span>Opacidad</span><span class="val" id="vOpacity">43%</span></div>
-          <input type="range" id="opacity" min="0" max="100" value="43">
-        </div>
-        <div class="slider">
-          <div class="head"><span>Desenfoque</span><span class="val" id="vBlur">24</span></div>
-          <input type="range" id="blur" min="0" max="60" value="24">
-        </div>
-        <div class="slider">
-          <div class="head"><span>Esquinas</span><span class="val" id="vRadius">3.2%</span></div>
-          <input type="range" id="radius" min="0" max="8" step="0.2" value="3.2">
-        </div>
-        <div class="slider">
-          <div class="head"><span>Tamaño de texto</span><span class="val" id="vSize">3.2%</span></div>
-          <input type="range" id="size" min="2" max="5" step="0.1" value="3.2">
+      <div class="group">
+        <label>Alineación</label>
+        <div class="seg" id="align">
+          <button data-a="left" class="active">Izq.</button>
+          <button data-a="center">Centro</button>
         </div>
       </div>
     </div>
 
-    <!-- ====== PREVIEW ====== -->
-    <div>
-      <div class="stage"><canvas id="cv" width="1080" height="1350"></canvas></div>
-      <div class="actions">
-        <button class="btn" id="download">Descargar PNG</button>
-        <button class="btn ghost" id="save">Abrir para guardar</button>
-        <span class="tag" id="dims"></span>
+    <div class="group">
+      <label>Comillas curvas</label>
+      <div class="seg" id="quotes">
+        <button data-q="curly" class="active">“ ”</button>
+        <button data-q="none">Sin comillas</button>
       </div>
-      <p class="err" id="err"></p>
-      <p class="hint">
-        En iPad: <code>Descargar PNG</code> lo guarda en Archivos. Para mandarlo directo a Fotos,
-        usa <code>Abrir para guardar</code> y mantén pulsada la imagen → <em>Añadir a Fotos</em>.
-        El PNG sale a la resolución exacta de tu imagen, con comillas curvas automáticas.
-      </p>
     </div>
-  </div>
+
+    <div class="group">
+      <label>Color del texto</label>
+      <div class="swatches" id="swatches">
+        <div class="sw active" data-c="#f5f6f8" style="background:#f5f6f8"></div>
+        <div class="sw" data-c="#ffffff" style="background:#ffffff"></div>
+        <div class="sw" data-c="#111111" style="background:#111111"></div>
+        <div class="sw" data-c="#c8a96a" style="background:#c8a96a"></div>
+        <input type="color" id="customcolor" value="#f5f6f8" title="Color personalizado">
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="slider-head"><label>Tamaño del texto</label><span class="val" id="fsVal">40</span></div>
+      <input type="range" id="fontsize" min="18" max="90" value="40">
+    </div>
+
+    <div class="group">
+      <div class="slider-head"><label>Ancho del cuadro</label><span class="val" id="wVal">72%</span></div>
+      <input type="range" id="maxw" min="35" max="92" value="72">
+    </div>
+
+    <div class="row">
+      <div class="group">
+        <div class="slider-head"><label>Desenfoque</label><span class="val" id="blurVal">24</span></div>
+        <input type="range" id="blur" min="0" max="60" value="24">
+      </div>
+      <div class="group">
+        <div class="slider-head"><label>Redondeo</label><span class="val" id="radVal">36</span></div>
+        <input type="range" id="radius" min="0" max="120" value="36">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="group">
+        <div class="slider-head"><label>Tinte cristal</label><span class="val" id="tintVal">43%</span></div>
+        <input type="range" id="tint" min="0" max="70" value="43">
+      </div>
+      <div class="group">
+        <div class="slider-head"><label>Tono tinte</label><span class="val" id="toneVal">oscuro</span></div>
+        <input type="range" id="tone" min="0" max="1" step="1" value="1">
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="slider-head"><label>Borde del cristal</label><span class="val" id="borderVal">27%</span></div>
+      <input type="range" id="border" min="0" max="60" value="27">
+    </div>
+
+    <button class="download" id="download">⤓ Descargar PNG</button>
+    <p class="hint">Lo que ves es lo que se descarga. Comillas curvas y resolución nativa automáticas.</p>
+  </aside>
+
+  <main class="stage">
+    <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+  </main>
 </div>
 
 <script>
 "use strict";
-const $ = (id) => document.getElementById(id);
-const cv = $("cv"), ctx = cv.getContext("2d");
+const $ = s => document.querySelector(s);
+const canvas = $('#canvas');
+const ctx = canvas.getContext('2d');
 
-let bgImage = null;          // imagen subida (o null -> fondo de prueba)
-let align = "left";
-let fontReady = false;
+const state = {
+  img:null,
+  fontFamily:'monospace',
+  align:'left',
+  quotes:'curly',
+  color:'#f5f6f8',
+  fontSize:40,
+  maxw:72,
+  blur:24,
+  radius:36,
+  tint:43,
+  tone:1,        // 0 = claro (blanco), 1 = oscuro (negro)
+  border:27,
+};
 
-// ---- Tipografía inteligente (comillas curvas, raya, elipsis) ----
+const FONTS = {
+  monospace:"'JetBrains Mono','SF Mono','Menlo','Consolas',monospace",
+  serif:"'Georgia','Times New Roman',serif",
+  sans:"'Helvetica Neue','Segoe UI','Arial',sans-serif"
+};
+
+/* ---------- Tipografía inteligente (comillas, raya, elipsis) ---------- */
 function smarten(text){
   text = text.split("...").join("\u2026");
   text = text.replace(/--/g, "\u2014");
   let out = "";
   for (let i=0;i<text.length;i++){
     const ch=text[i], prev=i>0?text[i-1]:"", nxt=i+1<text.length?text[i+1]:"";
-    const opensAfter = (c)=> c==="" || " \t\n([{\u2014\u00bf\u00a1-".includes(c);
-    const isAlnum = (c)=> /[\p{L}\p{N}]/u.test(c);
+    const opensAfter = c => c==="" || " \t\n([{\u2014\u00bf\u00a1-".includes(c);
+    const isAlnum = c => /[\p{L}\p{N}]/u.test(c);
     if (ch === '"'){ out += opensAfter(prev) ? "\u201c" : "\u201d"; }
     else if (ch === "'"){
       if (isAlnum(prev) && isAlnum(nxt)) out += "\u2019";
@@ -185,207 +258,247 @@ function smarten(text){
   return out;
 }
 
-// ---- Ajuste de línea respetando ancho máximo (monoespaciada) ----
-function wrap(text, maxW){
-  const lines=[];
-  for (const para of text.split("\n")){
-    if (para.trim()===""){ lines.push(""); continue; }
-    const words=para.split(" "); let cur="";
-    for (const w of words){
-      const cand = cur==="" ? w : cur+" "+w;
-      if (ctx.measureText(cand).width <= maxW){ cur=cand; }
-      else {
-        if (cur) lines.push(cur);
-        if (ctx.measureText(w).width <= maxW){ cur=w; }
-        else { // palabra larguísima: partir por carácter
-          let chunk="";
-          for (const c of w){
-            if (ctx.measureText(chunk+c).width <= maxW){ chunk+=c; }
-            else { lines.push(chunk); chunk=c; }
-          }
-          cur=chunk;
-        }
-      }
-    }
-    lines.push(cur);
-  }
-  return lines;
-}
-function avoidWidows(lines){
-  if (lines.length<2) return lines;
-  const last=lines[lines.length-1].trim();
-  if (last && !last.includes(" ") && last.length<=6){
-    const prev=lines[lines.length-2].split(" ");
-    if (prev.length>=2){ const moved=prev.pop(); lines[lines.length-2]=prev.join(" "); lines[lines.length-1]=moved+" "+last; }
-  }
-  return lines;
-}
-
+/* ---------- Helpers ---------- */
 function roundRect(c,x,y,w,h,r){
   r=Math.min(r,w/2,h/2);
   c.beginPath();
-  c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
-  c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+  c.moveTo(x+r,y);
+  c.arcTo(x+w,y,x+w,y+h,r);
+  c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);
+  c.arcTo(x,y,x+w,y,r);
+  c.closePath();
+}
+function coverRect(iw,ih,cw,ch){
+  const s=Math.max(cw/iw,ch/ih);
+  const w=iw*s,h=ih*s;
+  return {x:(cw-w)/2,y:(ch-h)/2,w,h};
+}
+function wrapText(c,text,maxW){
+  const lines=[];
+  text.split('\n').forEach(par=>{
+    if(par.trim()===''){lines.push('');return;}
+    let line='';
+    par.split(/\s+/).forEach(word=>{
+      const test=line?line+' '+word:word;
+      if(c.measureText(test).width>maxW && line){lines.push(line);line=word;}
+      else line=test;
+    });
+    if(line)lines.push(line);
+  });
+  return lines;
 }
 
-// ---- Fondo de prueba si no hay imagen ----
-function makeDefaultBg(W,H){
-  const o=document.createElement("canvas"); o.width=W; o.height=H;
-  const g=o.getContext("2d");
-  const grad=g.createLinearGradient(0,0,W,H);
-  grad.addColorStop(0,"#241c33"); grad.addColorStop(1,"#5a2850");
-  g.fillStyle=grad; g.fillRect(0,0,W,H);
-  for(let i=0;i<7;i++){
-    const cx=Math.random()*W, cy=Math.random()*H, r=Math.min(W,H)*(0.08+Math.random()*0.14);
-    const rg=g.createRadialGradient(cx,cy,0,cx,cy,r);
-    rg.addColorStop(0,"rgba(255,255,255,0.10)"); rg.addColorStop(1,"rgba(255,255,255,0)");
-    g.fillStyle=rg; g.beginPath(); g.arc(cx,cy,r,0,7); g.fill();
-  }
-  return o;
-}
-
+/* ---------- Render principal ---------- */
 function render(){
-  $("err").style.display="none";
-  // Dimensiones nativas
-  let W,H, source;
-  if (bgImage){ W=bgImage.naturalWidth; H=bgImage.naturalHeight; source=bgImage; }
-  else { W=1080; H=1350; source=makeDefaultBg(W,H); }
-  cv.width=W; cv.height=H;
-  $("dims").textContent = W+" × "+H+" px";
+  // Resolución NATIVA de la imagen (sin reescalado). 4:5 por defecto.
+  let W,H;
+  if(state.img){ W=state.img.naturalWidth; H=state.img.naturalHeight; }
+  else { W=1080; H=1350; }
+  canvas.width=W; canvas.height=H;
 
-  const short=Math.min(W,H);
-  ctx.clearRect(0,0,W,H);
-  ctx.drawImage(source,0,0,W,H);
-
-  // Parámetros (escalan con la imagen, igual que en el script Python)
-  const bodyPt = Math.max(12, Math.round(short*(parseFloat($("size").value)/100)));
-  const signPt = Math.max(10, Math.round(bodyPt*0.75));
-  const padding = Math.round(bodyPt*0.95);
-  let radius = Math.round(short*(parseFloat($("radius").value)/100));
-  radius = Math.min(radius, Math.round(padding*1.4));
-  const inset = Math.max(padding, Math.round(radius*0.85));
-  const maxBoxW = Math.round(W*0.78);
-  const maxTextW = maxBoxW - 2*inset;
-  const lineH = Math.round(bodyPt*1.45);
-  const signGapBase = Math.round(lineH*1.2);
-
-  const bodyTxt = smarten($("body").value);
-  const signTxt = smarten($("sign").value.trim());
-
-  // Medición
-  ctx.textBaseline="top";
-  ctx.font = "400 "+bodyPt+'px "JetBrains Mono", monospace';
-  let lines = avoidWidows(wrap(bodyTxt, maxTextW));
-  let contentW = 0;
-  for (const ln of lines) contentW=Math.max(contentW, ctx.measureText(ln).width);
-  ctx.font = "700 "+signPt+'px "JetBrains Mono", monospace';
-  if (signTxt) contentW=Math.max(contentW, ctx.measureText(signTxt).width);
-
-  const signGap = signTxt ? signGapBase : 0;
-  const signLh = signTxt ? Math.round(signPt*1.45) : 0;
-  let boxW = Math.min(Math.round(contentW)+2*inset, maxBoxW);
-  const boxH = lineH*lines.length + signGap + signLh + 2*padding;
-  const boxX = Math.round((W-boxW)/2), boxY = Math.round((H-boxH)/2);
-
-  // --- Glassmorphism: desenfoque del fondo bajo el cuadro ---
-  const blurPx = parseInt($("blur").value,10) * (short/1080);
-  ctx.save();
-  roundRect(ctx, boxX, boxY, boxW, boxH, radius); ctx.clip();
-  if (blurPx>0 && "filter" in ctx){
-    ctx.filter = "blur("+blurPx+"px)";
-    ctx.drawImage(source,0,0,W,H);
-    ctx.filter="none";
+  // fondo
+  if(state.img){
+    const r=coverRect(state.img.width,state.img.height,W,H);
+    ctx.drawImage(state.img,r.x,r.y,r.w,r.h);
+  }else{
+    const g=ctx.createRadialGradient(W*0.5,H*0.42,0,W*0.5,H*0.5,H*0.75);
+    g.addColorStop(0,'#241c33'); g.addColorStop(1,'#070708');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
   }
-  // Capa translúcida (vidrio)
-  const op = parseInt($("opacity").value,10)/100;
-  ctx.fillStyle = "rgba(20,22,28,"+op+")";
-  ctx.fillRect(boxX,boxY,boxW,boxH);
-  // Realce superior (sheen) en degradado
-  const sh = ctx.createLinearGradient(0,boxY,0,boxY+boxH*0.5);
-  sh.addColorStop(0,"rgba(255,255,255,0.16)"); sh.addColorStop(1,"rgba(255,255,255,0)");
-  ctx.fillStyle=sh; ctx.fillRect(boxX,boxY,boxW,boxH*0.5);
+
+  // tamaños (escalan con el ancho del lienzo)
+  const fs = state.fontSize * (W/1080);
+  const sigFs = fs*0.78;
+  const fontFam = FONTS[state.fontFamily];
+  const padX = fs*1.15, padY = fs*1.05;
+  const lineH = fs*1.5;
+  const sigLineH = sigFs*1.5;
+  const rad = state.radius*(W/1080);
+  const inset = Math.max(padX, rad*0.85);   // el texto libra la curva
+
+  // texto
+  const author = smarten($('#author').value.trim());
+  let body = smarten(($('#text').value || '').trim());
+  if(state.quotes==='curly' && body) body='\u201c'+body+'\u201d';
+
+  const maxCardW = W*(state.maxw/100);
+  const textMaxW = maxCardW - inset*2;
+
+  ctx.font=`400 ${fs}px ${fontFam}`;
+  const lines=wrapText(ctx,body,textMaxW);
+
+  // ancho real del cuadro
+  let longest=0;
+  ctx.font=`400 ${fs}px ${fontFam}`;
+  lines.forEach(l=>longest=Math.max(longest,ctx.measureText(l).width));
+  if(author){ ctx.font=`700 ${sigFs}px ${fontFam}`; longest=Math.max(longest,ctx.measureText(author).width); }
+  const cardW=Math.min(maxCardW,Math.max(longest+inset*2,fs*6));
+
+  const sigGap = author ? lineH*0.5 : 0;
+  const cardH = lines.length*lineH + (author?sigGap+sigLineH:0) + padY*2;
+  const cardX=(W-cardW)/2;
+  const cardY=(H-cardH)/2;
+
+  // ---- cristal: desenfoque del fondo dentro del cuadro ----
+  ctx.save();
+  roundRect(ctx,cardX,cardY,cardW,cardH,rad);
+  ctx.clip();
+  if(state.blur>0 && 'filter' in ctx) ctx.filter=`blur(${state.blur*(W/1080)}px)`;
+  if(state.img){
+    const r=coverRect(state.img.width,state.img.height,W,H);
+    ctx.drawImage(state.img,r.x,r.y,r.w,r.h);
+  }else{
+    ctx.fillStyle='#101012'; ctx.fillRect(cardX-60,cardY-60,cardW+120,cardH+120);
+  }
+  ctx.filter='none';
+  // tinte
+  const base=state.tone===1?'20,22,28':'255,255,255';
+  ctx.fillStyle=`rgba(${base},${state.tint/100})`;
+  ctx.fillRect(cardX-2,cardY-2,cardW+4,cardH+4);
+  // brillo superior (sheen)
+  const sheen=ctx.createLinearGradient(0,cardY,0,cardY+cardH*0.5);
+  sheen.addColorStop(0,'rgba(255,255,255,0.14)');
+  sheen.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=sheen;
+  ctx.fillRect(cardX-2,cardY-2,cardW+4,cardH*0.5);
   ctx.restore();
 
-  // Borde sutil
-  roundRect(ctx, boxX+0.5, boxY+0.5, boxW-1, boxH-1, radius);
-  ctx.lineWidth=Math.max(1, short/900); ctx.strokeStyle="rgba(255,255,255,0.27)"; ctx.stroke();
-
-  // --- Texto del cuerpo ---
-  ctx.font = "400 "+bodyPt+'px "JetBrains Mono", monospace';
-  ctx.fillStyle="#f5f6f8"; ctx.textBaseline="top";
-  let ty = boxY + padding;
-  for (const ln of lines){
-    const lw = ctx.measureText(ln).width;
-    const x = align==="center" ? boxX + (boxW-lw)/2 : boxX + inset;
-    ctx.save(); ctx.shadowColor="rgba(0,0,0,0.35)"; ctx.shadowBlur=Math.max(2,bodyPt*0.06); ctx.shadowOffsetY=1;
-    ctx.fillText(ln, x, ty); ctx.restore();
-    ty += lineH;
+  // ---- borde ----
+  if(state.border>0){
+    roundRect(ctx,cardX+0.5,cardY+0.5,cardW-1,cardH-1,rad);
+    ctx.lineWidth=Math.max(1,1.4*(W/1080));
+    ctx.strokeStyle=`rgba(255,255,255,${state.border/100})`;
+    ctx.stroke();
   }
 
-  // --- Firma (bold, a la derecha o centrada) ---
-  if (signTxt){
-    ctx.font = "700 "+signPt+'px "JetBrains Mono", monospace';
-    ctx.fillStyle="#d2d6de";
-    const sw = ctx.measureText(signTxt).width;
-    ty += signGap - lineH;
-    const x = align==="center" ? boxX + (boxW-sw)/2 : boxX + boxW - inset - sw;
-    ctx.save(); ctx.shadowColor="rgba(0,0,0,0.35)"; ctx.shadowBlur=Math.max(2,signPt*0.06); ctx.shadowOffsetY=1;
-    ctx.fillText(signTxt, x, ty); ctx.restore();
+  // ---- texto del cuerpo ----
+  ctx.fillStyle=state.color;
+  ctx.textBaseline='top';
+  ctx.font=`400 ${fs}px ${fontFam}`;
+  const centerX=cardX+cardW/2, leftX=cardX+inset, rightX=cardX+cardW-inset;
+  ctx.textAlign = state.align==='center' ? 'center' : 'left';
+  const bodyX = state.align==='center' ? centerX : leftX;
+  let y=cardY+padY;
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.35)'; ctx.shadowBlur=Math.max(2,fs*0.05); ctx.shadowOffsetY=1;
+  lines.forEach(l=>{ ctx.fillText(l,bodyX,y); y+=lineH; });
+  ctx.restore();
+
+  // ---- firma (negrita; derecha si izq., centrada si centro) ----
+  if(author){
+    y += sigGap;
+    ctx.font=`700 ${sigFs}px ${fontFam}`;
+    ctx.textAlign = state.align==='center' ? 'center' : 'right';
+    const sigX = state.align==='center' ? centerX : rightX;
+    ctx.save();
+    ctx.globalAlpha=0.92;
+    ctx.shadowColor='rgba(0,0,0,0.35)'; ctx.shadowBlur=Math.max(2,sigFs*0.05); ctx.shadowOffsetY=1;
+    ctx.fillText(author,sigX,y);
+    ctx.restore();
+    ctx.globalAlpha=1;
   }
 }
 
-// ---- Carga de imagen ----
-function loadFile(file){
-  if(!file || !file.type.startsWith("image/")){ showErr("Ese archivo no es una imagen. Sube un JPG o PNG."); return; }
-  const url=URL.createObjectURL(file);
-  const img=new Image();
-  img.onload=()=>{ bgImage=img; $("upLabel").textContent=file.name; render(); };
-  img.onerror=()=>showErr("No se pudo abrir la imagen. Prueba con otra.");
-  img.src=url;
-}
-function showErr(m){ const e=$("err"); e.textContent=m; e.style.display="block"; }
-
-$("file").addEventListener("change", e=>loadFile(e.target.files[0]));
-const drop=$("drop");
-["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("drag");}));
-["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("drag");}));
-drop.addEventListener("drop",e=>{ if(e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); });
-
-// ---- Controles ----
-["body","sign","opacity","blur","radius","size"].forEach(id=>{
-  $(id).addEventListener("input", ()=>{
-    $("vOpacity").textContent=$("opacity").value+"%";
-    $("vBlur").textContent=$("blur").value;
-    $("vRadius").textContent=parseFloat($("radius").value).toFixed(1)+"%";
-    $("vSize").textContent=parseFloat($("size").value).toFixed(1)+"%";
+/* ---------- Bind controles ---------- */
+function bindSlider(id,key,valId,fmt){
+  const el=$('#'+id);
+  el.addEventListener('input',()=>{
+    state[key]=parseFloat(el.value);
+    if(valId)$('#'+valId).textContent=fmt?fmt(el.value):el.value;
     render();
   });
-});
-$("alLeft").addEventListener("click",()=>{align="left";$("alLeft").setAttribute("aria-pressed","true");$("alCenter").setAttribute("aria-pressed","false");render();});
-$("alCenter").addEventListener("click",()=>{align="center";$("alCenter").setAttribute("aria-pressed","true");$("alLeft").setAttribute("aria-pressed","false");render();});
-
-// ---- Descargar / abrir ----
-$("download").addEventListener("click",()=>{
-  cv.toBlob(b=>{
-    const a=document.createElement("a");
-    a.href=URL.createObjectURL(b); a.download="brinlez_cristal.png";
-    document.body.appendChild(a); a.click(); a.remove();
-  }, "image/png");
-});
-$("save").addEventListener("click",()=>{
-  const w=window.open(""); 
-  if(w) w.document.write('<img src="'+cv.toDataURL("image/png")+'" style="max-width:100%">');
-  else showErr("El navegador bloqueó la ventana. Usa Descargar PNG.");
+}
+bindSlider('fontsize','fontSize','fsVal');
+bindSlider('maxw','maxw','wVal',v=>v+'%');
+bindSlider('blur','blur','blurVal');
+bindSlider('radius','radius','radVal');
+bindSlider('tint','tint','tintVal',v=>v+'%');
+bindSlider('border','border','borderVal',v=>v+'%');
+$('#tone').addEventListener('input',e=>{
+  state.tone=parseInt(e.target.value);
+  $('#toneVal').textContent=state.tone===1?'oscuro':'claro';
+  render();
 });
 
-// ---- Fuente lista -> primer render nítido ----
-function boot(){ render(); }
+$('#text').addEventListener('input',render);
+$('#author').addEventListener('input',render);
+$('#font').addEventListener('change',e=>{state.fontFamily=e.target.value;render();});
+
+$('#align').querySelectorAll('button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    $('#align').querySelector('.active').classList.remove('active');
+    b.classList.add('active'); state.align=b.dataset.a; render();
+  });
+});
+$('#quotes').querySelectorAll('button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    $('#quotes').querySelector('.active').classList.remove('active');
+    b.classList.add('active'); state.quotes=b.dataset.q; render();
+  });
+});
+
+// colores
+$('#swatches').querySelectorAll('.sw').forEach(s=>{
+  s.addEventListener('click',()=>{
+    $('#swatches').querySelectorAll('.sw').forEach(x=>x.classList.remove('active'));
+    s.classList.add('active'); state.color=s.dataset.c;
+    $('#customcolor').value=s.dataset.c; render();
+  });
+});
+$('#customcolor').addEventListener('input',e=>{
+  $('#swatches').querySelectorAll('.sw').forEach(x=>x.classList.remove('active'));
+  state.color=e.target.value; render();
+});
+
+/* ---------- Imagen ---------- */
+const drop=$('#drop'), fileInput=$('#file');
+function loadImage(file){
+  if(!file||!file.type.startsWith('image/'))return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const im=new Image();
+    im.onload=()=>{
+      state.img=im;
+      $('#filename').textContent=file.name||'imagen pegada';
+      $('#filechip').style.display='flex';
+      render();
+    };
+    im.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+drop.addEventListener('click',()=>fileInput.click());
+fileInput.addEventListener('change',e=>loadImage(e.target.files[0]));
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drag');});
+drop.addEventListener('dragleave',()=>drop.classList.remove('drag'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag');loadImage(e.dataTransfer.files[0]);});
+window.addEventListener('paste',e=>{
+  const items=e.clipboardData.items;
+  for(const it of items){ if(it.type.startsWith('image/')){loadImage(it.getAsFile());break;} }
+});
+$('#clearimg').addEventListener('click',()=>{
+  state.img=null; $('#filechip').style.display='none'; fileInput.value=''; render();
+});
+
+/* ---------- Descarga ---------- */
+$('#download').addEventListener('click',()=>{
+  render();
+  canvas.toBlob(blob=>{
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download='brinlez-cristal.png'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  },'image/png');
+});
+
+/* ---------- Arranque (espera la tipografía) ---------- */
 if (document.fonts && document.fonts.load){
   Promise.all([document.fonts.load('400 32px "JetBrains Mono"'),
                document.fonts.load('700 24px "JetBrains Mono"')])
-    .then(()=>{fontReady=true;render();}).catch(()=>render());
+    .then(render).catch(render);
 }
-boot();
+render();
 </script>
 </body>
 </html>
