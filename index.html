@@ -75,7 +75,8 @@
   .stage{flex:1;display:flex;align-items:center;justify-content:center;padding:32px;
     background:radial-gradient(circle at 50% 40%,#161618 0%,#0a0a0b 70%);overflow:auto}
   .canvas-wrap{box-shadow:0 24px 60px rgba(0,0,0,.55);border-radius:6px;overflow:hidden;max-height:100%}
-  canvas{display:block;max-width:100%;max-height:calc(100vh - 64px);height:auto}
+  canvas{display:block;max-width:100%;max-height:calc(100vh - 64px);height:auto;touch-action:none;cursor:grab}
+  canvas.dragging{cursor:grabbing}
   @media(max-width:860px){
     .app{flex-direction:column;height:auto}
     .panel{width:100%;flex:none;border-right:0;border-bottom:1px solid var(--line);order:2}
@@ -171,6 +172,31 @@
       <input type="range" id="border" min="0" max="60" value="27">
     </div>
 
+    <div class="group">
+      <label>Logo (PNG con transparencia)</label>
+      <div class="dropzone" id="logoDrop">Sube tu logo<br><span style="font-size:10.5px">o arrástralo en la vista previa para colocarlo</span></div>
+      <input type="file" id="logoFile" accept="image/*" hidden>
+      <div class="filechip" id="logoChip"><span id="logoName"></span><button id="clearlogo">quitar</button></div>
+    </div>
+    <div class="group" id="logoControls" style="display:none">
+      <label>Posición rápida del logo</label>
+      <div class="seg" id="logoPos">
+        <button data-p="tl">↖</button><button data-p="tr">↗</button>
+        <button data-p="center">●</button>
+        <button data-p="bl">↙</button><button data-p="br">↘</button>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <div class="group" style="margin:0">
+          <div class="slider-head"><label>Tamaño logo</label><span class="val" id="logoSizeVal">18%</span></div>
+          <input type="range" id="logoSize" min="4" max="60" value="18">
+        </div>
+        <div class="group" style="margin:0">
+          <div class="slider-head"><label>Opacidad logo</label><span class="val" id="logoOpVal">100%</span></div>
+          <input type="range" id="logoOpacity" min="10" max="100" value="100">
+        </div>
+      </div>
+    </div>
+
     <button class="download" id="download">⤓ Descargar esta tarjeta</button>
 
     <div class="divider"></div>
@@ -203,6 +229,7 @@ const ctx = canvas.getContext('2d');
 const state = {
   img:null, fontFamily:'monospace', align:'left', quotes:'curly',
   color:'#f5f6f8', fontSize:40, maxw:72, blur:24, radius:36, tint:43, tone:1, border:27,
+  logo:null, logoX:0.5, logoY:0.88, logoScale:0.18, logoOpacity:1,
 };
 const FONTS = {
   monospace:"'JetBrains Mono','SF Mono','Menlo','Consolas',monospace",
@@ -315,6 +342,19 @@ function composeCard(c, W, H, bodyRaw, authorRaw){
     c.save(); c.globalAlpha=0.92; c.shadowColor='rgba(0,0,0,0.35)'; c.shadowBlur=Math.max(2,sigFs*0.05); c.shadowOffsetY=1;
     c.fillText(author,sigX,y); c.restore(); c.globalAlpha=1;
   }
+  drawLogo(c,W,H);
+}
+
+/* ---------- Logo (encima de todo) ---------- */
+function drawLogo(c,W,H){
+  if(!state.logo) return;
+  const lw=state.logoScale*W;
+  const ratio=(state.logo.naturalHeight||1)/(state.logo.naturalWidth||1);
+  const lh=lw*ratio;
+  const cx=state.logoX*W, cy=state.logoY*H;
+  c.save(); c.globalAlpha=state.logoOpacity;
+  c.drawImage(state.logo, cx-lw/2, cy-lh/2, lw, lh);
+  c.restore();
 }
 
 function render(){
@@ -405,6 +445,62 @@ drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag'
 window.addEventListener('paste',e=>{const items=e.clipboardData.items;
   for(const it of items){ if(it.type.startsWith('image/')){loadImage(it.getAsFile());break;} }});
 $('#clearimg').addEventListener('click',()=>{state.img=null;$('#filechip').style.display='none';fileInput.value='';render();});
+
+/* ---------- Logo ---------- */
+const logoDrop=$('#logoDrop'), logoFile=$('#logoFile');
+function loadLogo(file){
+  if(!file||!file.type.startsWith('image/'))return;
+  const reader=new FileReader();
+  reader.onload=ev=>{const im=new Image();im.onload=()=>{state.logo=im;
+    $('#logoName').textContent=file.name||'logo';$('#logoChip').style.display='flex';
+    $('#logoControls').style.display='block';render();};im.src=ev.target.result;};
+  reader.readAsDataURL(file);
+}
+logoDrop.addEventListener('click',()=>logoFile.click());
+logoFile.addEventListener('change',e=>loadLogo(e.target.files[0]));
+logoDrop.addEventListener('dragover',e=>{e.preventDefault();logoDrop.classList.add('drag');});
+logoDrop.addEventListener('dragleave',()=>logoDrop.classList.remove('drag'));
+logoDrop.addEventListener('drop',e=>{e.preventDefault();logoDrop.classList.remove('drag');loadLogo(e.dataTransfer.files[0]);});
+$('#clearlogo').addEventListener('click',()=>{state.logo=null;$('#logoChip').style.display='none';$('#logoControls').style.display='none';logoFile.value='';render();});
+$('#logoSize').addEventListener('input',e=>{state.logoScale=parseFloat(e.target.value)/100;$('#logoSizeVal').textContent=e.target.value+'%';render();});
+$('#logoOpacity').addEventListener('input',e=>{state.logoOpacity=parseFloat(e.target.value)/100;$('#logoOpVal').textContent=e.target.value+'%';render();});
+$('#logoPos').querySelectorAll('button').forEach(b=>{b.addEventListener('click',()=>placeLogo(b.dataset.p));});
+function placeLogo(p){
+  const [W,H]=dims(); const lw=state.logoScale*W;
+  const ratio=state.logo?(state.logo.naturalHeight/state.logo.naturalWidth):1; const lh=lw*ratio;
+  const mx=0.05+(lw/2)/W, my=0.05+(lh/2)/H;
+  const map={tl:[mx,my],tr:[1-mx,my],bl:[mx,1-my],br:[1-mx,1-my],center:[0.5,0.5]};
+  const pos=map[p]||[0.5,0.5]; state.logoX=pos[0]; state.logoY=pos[1]; render();
+}
+
+/* ---------- Arrastrar el logo en la vista previa ---------- */
+function canvasCoords(e){
+  const r=canvas.getBoundingClientRect();
+  return { x:(e.clientX-r.left)*(canvas.width/r.width), y:(e.clientY-r.top)*(canvas.height/r.height) };
+}
+let dragging=false, dragDX=0, dragDY=0;
+canvas.addEventListener('pointerdown',e=>{
+  if(!state.logo) return;
+  const {x,y}=canvasCoords(e); const W=canvas.width, H=canvas.height;
+  const lw=state.logoScale*W, lh=lw*((state.logo.naturalHeight||1)/(state.logo.naturalWidth||1));
+  const cx=state.logoX*W, cy=state.logoY*H;
+  if(x>=cx-lw/2&&x<=cx+lw/2&&y>=cy-lh/2&&y<=cy+lh/2){
+    dragging=true; dragDX=x-cx; dragDY=y-cy;
+    canvas.classList.add('dragging');
+    try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+    e.preventDefault();
+  }
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!dragging) return;
+  const {x,y}=canvasCoords(e); const W=canvas.width, H=canvas.height;
+  state.logoX=Math.min(1,Math.max(0,(x-dragDX)/W));
+  state.logoY=Math.min(1,Math.max(0,(y-dragDY)/H));
+  render(); e.preventDefault();
+});
+function endDrag(){ dragging=false; canvas.classList.remove('dragging'); }
+canvas.addEventListener('pointerup',endDrag);
+canvas.addEventListener('pointercancel',endDrag);
 
 /* ---------- Descargas ---------- */
 $('#download').addEventListener('click',()=>{
