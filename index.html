@@ -7,53 +7,35 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
   :root{
-    --bg:#0a0a0b;
-    --panel:#141416;
-    --panel-2:#1c1c1f;
-    --line:#2a2a2e;
-    --text:#e9e9ec;
-    --muted:#8a8a92;
-    --accent:#c8a96a;        /* champán cálido */
-    --radius:14px;
+    --bg:#0a0a0b; --panel:#141416; --panel-2:#1c1c1f; --line:#2a2a2e;
+    --text:#e9e9ec; --muted:#8a8a92; --accent:#c8a96a; --radius:14px;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
-  body{
-    background:var(--bg);
-    color:var(--text);
+  body{background:var(--bg);color:var(--text);
     font-family:'JetBrains Mono','SF Mono','Menlo','Consolas',monospace;
-    -webkit-font-smoothing:antialiased;
-    display:flex;
-  }
+    -webkit-font-smoothing:antialiased;display:flex;}
   .app{display:flex;width:100%;height:100vh}
-  .panel{
-    width:360px;flex:0 0 360px;
-    background:var(--panel);
-    border-right:1px solid var(--line);
-    padding:24px 22px;overflow-y:auto;
-  }
+  .panel{width:360px;flex:0 0 360px;background:var(--panel);border-right:1px solid var(--line);
+    padding:24px 22px;overflow-y:auto;}
   .brand{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
   .brand h1{font-size:15px;letter-spacing:.04em;margin:0;font-weight:700}
   .brand h1 b{color:var(--accent)}
   .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block}
   .sub{color:var(--muted);font-size:11px;margin:0 0 22px;line-height:1.5}
-
   .group{margin-bottom:20px}
   .group > label{display:block;font-size:11px;letter-spacing:.05em;color:var(--muted);
     text-transform:uppercase;margin-bottom:8px}
-  textarea,input[type=text]{
-    width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);
-    border-radius:10px;padding:11px 12px;font-family:inherit;font-size:13px;resize:vertical;
-    outline:none;transition:border-color .15s;
-  }
+  textarea,input[type=text]{width:100%;background:var(--panel-2);border:1px solid var(--line);
+    color:var(--text);border-radius:10px;padding:11px 12px;font-family:inherit;font-size:13px;
+    resize:vertical;outline:none;transition:border-color .15s;}
   textarea:focus,input[type=text]:focus{border-color:var(--accent)}
   textarea{min-height:96px;line-height:1.5}
-
   .row{display:flex;gap:10px}
   .row > .group{flex:1}
-
   .slider-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
   .slider-head label{font-size:11px;letter-spacing:.05em;color:var(--muted);text-transform:uppercase}
   .slider-head .val{font-size:11px;color:var(--text);background:var(--panel-2);
@@ -64,15 +46,12 @@
     border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--panel)}
   input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;
     background:var(--accent);cursor:pointer;border:2px solid var(--panel)}
-
   select{width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);
     border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13px;outline:none;cursor:pointer}
-
   .seg{display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
   .seg button{flex:1;background:transparent;border:0;color:var(--muted);padding:9px 4px;
     font-family:inherit;font-size:12px;cursor:pointer;transition:.15s}
   .seg button.active{background:var(--accent);color:#1a140a;font-weight:600}
-
   .dropzone{border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;
     color:var(--muted);font-size:12px;cursor:pointer;transition:.15s;line-height:1.6}
   .dropzone:hover,.dropzone.drag{border-color:var(--accent);color:var(--text);background:var(--panel-2)}
@@ -80,23 +59,23 @@
   .filechip{display:none;margin-top:8px;font-size:11px;color:var(--muted);
     align-items:center;justify-content:space-between;gap:8px}
   .filechip button{background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline;font-family:inherit;font-size:11px}
-
   .swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .sw{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);cursor:pointer;position:relative}
+  .sw{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);cursor:pointer}
   .sw.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(200,169,106,.25)}
   input[type=color]{width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:7px;background:none;cursor:pointer}
-
   .download{width:100%;background:var(--accent);color:#1a140a;border:0;border-radius:11px;
     padding:14px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;
     letter-spacing:.02em;margin-top:6px;transition:.15s}
   .download:hover{filter:brightness(1.08)}
+  .download.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500}
   .hint{color:var(--muted);font-size:10.5px;text-align:center;margin-top:10px;line-height:1.5}
-
+  .divider{height:1px;background:var(--line);margin:24px 0 20px}
+  .section-title{font-size:12px;letter-spacing:.04em;color:var(--text);font-weight:700;margin:0 0 4px}
+  .status{font-size:11px;color:var(--muted);margin-top:10px;text-align:center;min-height:14px}
   .stage{flex:1;display:flex;align-items:center;justify-content:center;padding:32px;
     background:radial-gradient(circle at 50% 40%,#161618 0%,#0a0a0b 70%);overflow:auto}
   .canvas-wrap{box-shadow:0 24px 60px rgba(0,0,0,.55);border-radius:6px;overflow:hidden;max-height:100%}
   canvas{display:block;max-width:100%;max-height:calc(100vh - 64px);height:auto}
-
   @media(max-width:860px){
     .app{flex-direction:column;height:auto}
     .panel{width:100%;flex:none;border-right:0;border-bottom:1px solid var(--line);order:2}
@@ -109,27 +88,22 @@
 <div class="app">
   <aside class="panel">
     <div class="brand"><span class="dot"></span><h1><b>Brinlez</b> · cuadro de cristal</h1></div>
-    <p class="sub">Escribe el texto, ajusta el cristal y descarga. El cuadro se centra solo y se adapta a la longitud del texto. Exporta a la resolución nativa de tu imagen.</p>
+    <p class="sub">Una tarjeta o un lote completo desde una lista. El cuadro se centra solo, se adapta al texto y exporta a resolución nativa.</p>
 
     <div class="group">
-      <label>Texto</label>
+      <label>Texto (una tarjeta)</label>
       <textarea id="text" placeholder="Escribe aquí tu frase...">No controlas los hechos, solo tu juicio sobre ellos.</textarea>
     </div>
-
     <div class="group">
       <label>Firma (opcional)</label>
       <input type="text" id="author" value="— Brinlez" placeholder="— Brinlez">
     </div>
-
     <div class="group">
       <label>Imagen de fondo</label>
-      <div class="dropzone" id="drop">
-        Arrastra una imagen, <b>pega</b> (Ctrl/Cmd+V)<br>o toca para elegir
-      </div>
+      <div class="dropzone" id="drop">Arrastra una imagen, <b>pega</b> (Ctrl/Cmd+V)<br>o toca para elegir</div>
       <input type="file" id="file" accept="image/*" hidden>
       <div class="filechip" id="filechip"><span id="filename"></span><button id="clearimg">quitar</button></div>
     </div>
-
     <div class="row">
       <div class="group">
         <label>Tipografía</label>
@@ -147,7 +121,6 @@
         </div>
       </div>
     </div>
-
     <div class="group">
       <label>Comillas curvas</label>
       <div class="seg" id="quotes">
@@ -155,7 +128,6 @@
         <button data-q="none">Sin comillas</button>
       </div>
     </div>
-
     <div class="group">
       <label>Color del texto</label>
       <div class="swatches" id="swatches">
@@ -166,17 +138,14 @@
         <input type="color" id="customcolor" value="#f5f6f8" title="Color personalizado">
       </div>
     </div>
-
     <div class="group">
       <div class="slider-head"><label>Tamaño del texto</label><span class="val" id="fsVal">40</span></div>
       <input type="range" id="fontsize" min="18" max="90" value="40">
     </div>
-
     <div class="group">
       <div class="slider-head"><label>Ancho del cuadro</label><span class="val" id="wVal">72%</span></div>
       <input type="range" id="maxw" min="35" max="92" value="72">
     </div>
-
     <div class="row">
       <div class="group">
         <div class="slider-head"><label>Desenfoque</label><span class="val" id="blurVal">24</span></div>
@@ -187,7 +156,6 @@
         <input type="range" id="radius" min="0" max="120" value="36">
       </div>
     </div>
-
     <div class="row">
       <div class="group">
         <div class="slider-head"><label>Tinte cristal</label><span class="val" id="tintVal">43%</span></div>
@@ -198,14 +166,27 @@
         <input type="range" id="tone" min="0" max="1" step="1" value="1">
       </div>
     </div>
-
     <div class="group">
       <div class="slider-head"><label>Borde del cristal</label><span class="val" id="borderVal">27%</span></div>
       <input type="range" id="border" min="0" max="60" value="27">
     </div>
 
-    <button class="download" id="download">⤓ Descargar PNG</button>
-    <p class="hint">Lo que ves es lo que se descarga. Comillas curvas y resolución nativa automáticas.</p>
+    <button class="download" id="download">⤓ Descargar esta tarjeta</button>
+
+    <div class="divider"></div>
+
+    <p class="section-title">Modo lote</p>
+    <p class="sub" style="margin-bottom:14px">Una frase por línea. Usan el fondo y los ajustes de arriba. Para poner firma distinta en una línea, escribe <b>frase || firma</b>.</p>
+    <div class="group">
+      <label>Lista de frases</label>
+      <textarea id="batchList" style="min-height:130px" placeholder="No controlas los hechos, solo tu juicio sobre ellos.
+La calma no es ausencia de tormenta.
+Descansar también es avanzar.">No controlas los hechos, solo tu juicio sobre ellos.
+La calma no es ausencia de tormenta: es saber que no eres la tormenta.
+La autonomía interior no se "hackea": se cultiva.</textarea>
+    </div>
+    <button class="download ghost" id="batchBtn">⤓ Generar lote (.zip)</button>
+    <p class="status" id="batchStatus"></p>
   </aside>
 
   <main class="stage">
@@ -220,27 +201,16 @@ const canvas = $('#canvas');
 const ctx = canvas.getContext('2d');
 
 const state = {
-  img:null,
-  fontFamily:'monospace',
-  align:'left',
-  quotes:'curly',
-  color:'#f5f6f8',
-  fontSize:40,
-  maxw:72,
-  blur:24,
-  radius:36,
-  tint:43,
-  tone:1,        // 0 = claro (blanco), 1 = oscuro (negro)
-  border:27,
+  img:null, fontFamily:'monospace', align:'left', quotes:'curly',
+  color:'#f5f6f8', fontSize:40, maxw:72, blur:24, radius:36, tint:43, tone:1, border:27,
 };
-
 const FONTS = {
   monospace:"'JetBrains Mono','SF Mono','Menlo','Consolas',monospace",
   serif:"'Georgia','Times New Roman',serif",
   sans:"'Helvetica Neue','Segoe UI','Arial',sans-serif"
 };
 
-/* ---------- Tipografía inteligente (comillas, raya, elipsis) ---------- */
+/* ---------- Tipografía inteligente ---------- */
 function smarten(text){
   text = text.split("...").join("\u2026");
   text = text.replace(/--/g, "\u2014");
@@ -257,23 +227,14 @@ function smarten(text){
   }
   return out;
 }
-
 /* ---------- Helpers ---------- */
 function roundRect(c,x,y,w,h,r){
   r=Math.min(r,w/2,h/2);
-  c.beginPath();
-  c.moveTo(x+r,y);
-  c.arcTo(x+w,y,x+w,y+h,r);
-  c.arcTo(x+w,y+h,x,y+h,r);
-  c.arcTo(x,y+h,x,y,r);
-  c.arcTo(x,y,x+w,y,r);
-  c.closePath();
+  c.beginPath();c.moveTo(x+r,y);
+  c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
 }
-function coverRect(iw,ih,cw,ch){
-  const s=Math.max(cw/iw,ch/ih);
-  const w=iw*s,h=ih*s;
-  return {x:(cw-w)/2,y:(ch-h)/2,w,h};
-}
+function coverRect(iw,ih,cw,ch){const s=Math.max(cw/iw,ch/ih);const w=iw*s,h=ih*s;return {x:(cw-w)/2,y:(ch-h)/2,w,h};}
 function wrapText(c,text,maxW){
   const lines=[];
   text.split('\n').forEach(par=>{
@@ -288,126 +249,119 @@ function wrapText(c,text,maxW){
   });
   return lines;
 }
+function dims(){ return state.img ? [state.img.naturalWidth,state.img.naturalHeight] : [1080,1350]; }
 
-/* ---------- Render principal ---------- */
-function render(){
-  // Resolución NATIVA de la imagen (sin reescalado). 4:5 por defecto.
-  let W,H;
-  if(state.img){ W=state.img.naturalWidth; H=state.img.naturalHeight; }
-  else { W=1080; H=1350; }
-  canvas.width=W; canvas.height=H;
-
+/* ---------- Composición de UNA tarjeta en cualquier canvas ---------- */
+function composeCard(c, W, H, bodyRaw, authorRaw){
   // fondo
   if(state.img){
     const r=coverRect(state.img.width,state.img.height,W,H);
-    ctx.drawImage(state.img,r.x,r.y,r.w,r.h);
+    c.drawImage(state.img,r.x,r.y,r.w,r.h);
   }else{
-    const g=ctx.createRadialGradient(W*0.5,H*0.42,0,W*0.5,H*0.5,H*0.75);
+    const g=c.createRadialGradient(W*0.5,H*0.42,0,W*0.5,H*0.5,H*0.75);
     g.addColorStop(0,'#241c33'); g.addColorStop(1,'#070708');
-    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    c.fillStyle=g; c.fillRect(0,0,W,H);
   }
+  const fs=state.fontSize*(W/1080), sigFs=fs*0.78, fontFam=FONTS[state.fontFamily];
+  const padX=fs*1.15, padY=fs*1.05, lineH=fs*1.5, sigLineH=sigFs*1.5;
+  const rad=state.radius*(W/1080), inset=Math.max(padX,rad*0.85);
 
-  // tamaños (escalan con el ancho del lienzo)
-  const fs = state.fontSize * (W/1080);
-  const sigFs = fs*0.78;
-  const fontFam = FONTS[state.fontFamily];
-  const padX = fs*1.15, padY = fs*1.05;
-  const lineH = fs*1.5;
-  const sigLineH = sigFs*1.5;
-  const rad = state.radius*(W/1080);
-  const inset = Math.max(padX, rad*0.85);   // el texto libra la curva
-
-  // texto
-  const author = smarten($('#author').value.trim());
-  let body = smarten(($('#text').value || '').trim());
+  const author=smarten((authorRaw||'').trim());
+  let body=smarten((bodyRaw||'').trim());
   if(state.quotes==='curly' && body) body='\u201c'+body+'\u201d';
 
-  const maxCardW = W*(state.maxw/100);
-  const textMaxW = maxCardW - inset*2;
-
-  ctx.font=`400 ${fs}px ${fontFam}`;
-  const lines=wrapText(ctx,body,textMaxW);
-
-  // ancho real del cuadro
-  let longest=0;
-  ctx.font=`400 ${fs}px ${fontFam}`;
-  lines.forEach(l=>longest=Math.max(longest,ctx.measureText(l).width));
-  if(author){ ctx.font=`700 ${sigFs}px ${fontFam}`; longest=Math.max(longest,ctx.measureText(author).width); }
+  const maxCardW=W*(state.maxw/100), textMaxW=maxCardW-inset*2;
+  c.font=`400 ${fs}px ${fontFam}`;
+  const lines=wrapText(c,body,textMaxW);
+  let longest=0; lines.forEach(l=>longest=Math.max(longest,c.measureText(l).width));
+  if(author){ c.font=`700 ${sigFs}px ${fontFam}`; longest=Math.max(longest,c.measureText(author).width); }
   const cardW=Math.min(maxCardW,Math.max(longest+inset*2,fs*6));
+  const sigGap=author?lineH*0.5:0;
+  const cardH=lines.length*lineH+(author?sigGap+sigLineH:0)+padY*2;
+  const cardX=(W-cardW)/2, cardY=(H-cardH)/2;
 
-  const sigGap = author ? lineH*0.5 : 0;
-  const cardH = lines.length*lineH + (author?sigGap+sigLineH:0) + padY*2;
-  const cardX=(W-cardW)/2;
-  const cardY=(H-cardH)/2;
-
-  // ---- cristal: desenfoque del fondo dentro del cuadro ----
-  ctx.save();
-  roundRect(ctx,cardX,cardY,cardW,cardH,rad);
-  ctx.clip();
-  if(state.blur>0 && 'filter' in ctx) ctx.filter=`blur(${state.blur*(W/1080)}px)`;
-  if(state.img){
-    const r=coverRect(state.img.width,state.img.height,W,H);
-    ctx.drawImage(state.img,r.x,r.y,r.w,r.h);
-  }else{
-    ctx.fillStyle='#101012'; ctx.fillRect(cardX-60,cardY-60,cardW+120,cardH+120);
-  }
-  ctx.filter='none';
-  // tinte
+  // cristal
+  c.save(); roundRect(c,cardX,cardY,cardW,cardH,rad); c.clip();
+  if(state.blur>0 && 'filter' in c) c.filter=`blur(${state.blur*(W/1080)}px)`;
+  if(state.img){ const r=coverRect(state.img.width,state.img.height,W,H); c.drawImage(state.img,r.x,r.y,r.w,r.h); }
+  else { c.fillStyle='#101012'; c.fillRect(cardX-60,cardY-60,cardW+120,cardH+120); }
+  c.filter='none';
   const base=state.tone===1?'20,22,28':'255,255,255';
-  ctx.fillStyle=`rgba(${base},${state.tint/100})`;
-  ctx.fillRect(cardX-2,cardY-2,cardW+4,cardH+4);
-  // brillo superior (sheen)
-  const sheen=ctx.createLinearGradient(0,cardY,0,cardY+cardH*0.5);
-  sheen.addColorStop(0,'rgba(255,255,255,0.14)');
-  sheen.addColorStop(1,'rgba(255,255,255,0)');
-  ctx.fillStyle=sheen;
-  ctx.fillRect(cardX-2,cardY-2,cardW+4,cardH*0.5);
-  ctx.restore();
+  c.fillStyle=`rgba(${base},${state.tint/100})`; c.fillRect(cardX-2,cardY-2,cardW+4,cardH+4);
+  const sheen=c.createLinearGradient(0,cardY,0,cardY+cardH*0.5);
+  sheen.addColorStop(0,'rgba(255,255,255,0.14)'); sheen.addColorStop(1,'rgba(255,255,255,0)');
+  c.fillStyle=sheen; c.fillRect(cardX-2,cardY-2,cardW+4,cardH*0.5);
+  c.restore();
 
-  // ---- borde ----
   if(state.border>0){
-    roundRect(ctx,cardX+0.5,cardY+0.5,cardW-1,cardH-1,rad);
-    ctx.lineWidth=Math.max(1,1.4*(W/1080));
-    ctx.strokeStyle=`rgba(255,255,255,${state.border/100})`;
-    ctx.stroke();
+    roundRect(c,cardX+0.5,cardY+0.5,cardW-1,cardH-1,rad);
+    c.lineWidth=Math.max(1,1.4*(W/1080)); c.strokeStyle=`rgba(255,255,255,${state.border/100})`; c.stroke();
   }
 
-  // ---- texto del cuerpo ----
-  ctx.fillStyle=state.color;
-  ctx.textBaseline='top';
-  ctx.font=`400 ${fs}px ${fontFam}`;
+  // texto
+  c.fillStyle=state.color; c.textBaseline='top'; c.font=`400 ${fs}px ${fontFam}`;
   const centerX=cardX+cardW/2, leftX=cardX+inset, rightX=cardX+cardW-inset;
-  ctx.textAlign = state.align==='center' ? 'center' : 'left';
+  c.textAlign = state.align==='center' ? 'center' : 'left';
   const bodyX = state.align==='center' ? centerX : leftX;
   let y=cardY+padY;
-  ctx.save();
-  ctx.shadowColor='rgba(0,0,0,0.35)'; ctx.shadowBlur=Math.max(2,fs*0.05); ctx.shadowOffsetY=1;
-  lines.forEach(l=>{ ctx.fillText(l,bodyX,y); y+=lineH; });
-  ctx.restore();
+  c.save(); c.shadowColor='rgba(0,0,0,0.35)'; c.shadowBlur=Math.max(2,fs*0.05); c.shadowOffsetY=1;
+  lines.forEach(l=>{ c.fillText(l,bodyX,y); y+=lineH; });
+  c.restore();
 
-  // ---- firma (negrita; derecha si izq., centrada si centro) ----
   if(author){
-    y += sigGap;
-    ctx.font=`700 ${sigFs}px ${fontFam}`;
-    ctx.textAlign = state.align==='center' ? 'center' : 'right';
+    y+=sigGap; c.font=`700 ${sigFs}px ${fontFam}`;
+    c.textAlign = state.align==='center' ? 'center' : 'right';
     const sigX = state.align==='center' ? centerX : rightX;
-    ctx.save();
-    ctx.globalAlpha=0.92;
-    ctx.shadowColor='rgba(0,0,0,0.35)'; ctx.shadowBlur=Math.max(2,sigFs*0.05); ctx.shadowOffsetY=1;
-    ctx.fillText(author,sigX,y);
-    ctx.restore();
-    ctx.globalAlpha=1;
+    c.save(); c.globalAlpha=0.92; c.shadowColor='rgba(0,0,0,0.35)'; c.shadowBlur=Math.max(2,sigFs*0.05); c.shadowOffsetY=1;
+    c.fillText(author,sigX,y); c.restore(); c.globalAlpha=1;
   }
+}
+
+function render(){
+  const [W,H]=dims(); canvas.width=W; canvas.height=H;
+  composeCard(ctx,W,H,$('#text').value,$('#author').value);
+}
+
+/* ---------- Lote ---------- */
+function slug(s){
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40) || 'pieza';
+}
+async function generateBatch(){
+  if(typeof JSZip==='undefined'){ $('#batchStatus').textContent='No cargó el empaquetador. Revisa tu conexión y recarga.'; return; }
+  const raw=$('#batchList').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  if(!raw.length){ $('#batchStatus').textContent='Escribe al menos una frase en la lista.'; return; }
+  const [W,H]=dims();
+  const off=document.createElement('canvas'); off.width=W; off.height=H;
+  const octx=off.getContext('2d');
+  const zip=new JSZip();
+  const btn=$('#batchBtn'); btn.disabled=true;
+  const defaultAuthor=$('#author').value;
+  for(let i=0;i<raw.length;i++){
+    $('#batchStatus').textContent=`Generando ${i+1} de ${raw.length}…`;
+    let line=raw[i], author=defaultAuthor;
+    if(line.includes('||')){ const p=line.split('||'); line=p[0].trim(); author=p.slice(1).join('||').trim(); }
+    composeCard(octx,W,H,line,author);
+    const blob=await new Promise(res=>off.toBlob(res,'image/png'));
+    const name=String(i+1).padStart(3,'0')+'_'+slug(line)+'.png';
+    zip.file(name,blob);
+    await new Promise(r=>setTimeout(r,0)); // deja respirar a la UI
+  }
+  $('#batchStatus').textContent='Comprimiendo…';
+  const content=await zip.generateAsync({type:'blob'});
+  const url=URL.createObjectURL(content);
+  const a=document.createElement('a'); a.href=url; a.download='brinlez-lote.zip'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  $('#batchStatus').textContent=`Listo: ${raw.length} tarjetas en brinlez-lote.zip`;
+  btn.disabled=false;
+  render(); // restaura la vista previa
 }
 
 /* ---------- Bind controles ---------- */
 function bindSlider(id,key,valId,fmt){
   const el=$('#'+id);
-  el.addEventListener('input',()=>{
-    state[key]=parseFloat(el.value);
-    if(valId)$('#'+valId).textContent=fmt?fmt(el.value):el.value;
-    render();
-  });
+  el.addEventListener('input',()=>{ state[key]=parseFloat(el.value);
+    if(valId)$('#'+valId).textContent=fmt?fmt(el.value):el.value; render(); });
 }
 bindSlider('fontsize','fontSize','fsVal');
 bindSlider('maxw','maxw','wVal',v=>v+'%');
@@ -415,57 +369,32 @@ bindSlider('blur','blur','blurVal');
 bindSlider('radius','radius','radVal');
 bindSlider('tint','tint','tintVal',v=>v+'%');
 bindSlider('border','border','borderVal',v=>v+'%');
-$('#tone').addEventListener('input',e=>{
-  state.tone=parseInt(e.target.value);
-  $('#toneVal').textContent=state.tone===1?'oscuro':'claro';
-  render();
-});
-
+$('#tone').addEventListener('input',e=>{state.tone=parseInt(e.target.value);
+  $('#toneVal').textContent=state.tone===1?'oscuro':'claro';render();});
 $('#text').addEventListener('input',render);
 $('#author').addEventListener('input',render);
 $('#font').addEventListener('change',e=>{state.fontFamily=e.target.value;render();});
-
-$('#align').querySelectorAll('button').forEach(b=>{
-  b.addEventListener('click',()=>{
-    $('#align').querySelector('.active').classList.remove('active');
-    b.classList.add('active'); state.align=b.dataset.a; render();
-  });
-});
-$('#quotes').querySelectorAll('button').forEach(b=>{
-  b.addEventListener('click',()=>{
-    $('#quotes').querySelector('.active').classList.remove('active');
-    b.classList.add('active'); state.quotes=b.dataset.q; render();
-  });
-});
-
-// colores
-$('#swatches').querySelectorAll('.sw').forEach(s=>{
-  s.addEventListener('click',()=>{
-    $('#swatches').querySelectorAll('.sw').forEach(x=>x.classList.remove('active'));
-    s.classList.add('active'); state.color=s.dataset.c;
-    $('#customcolor').value=s.dataset.c; render();
-  });
-});
+$('#align').querySelectorAll('button').forEach(b=>{b.addEventListener('click',()=>{
+  $('#align').querySelector('.active').classList.remove('active');b.classList.add('active');
+  state.align=b.dataset.a;render();});});
+$('#quotes').querySelectorAll('button').forEach(b=>{b.addEventListener('click',()=>{
+  $('#quotes').querySelector('.active').classList.remove('active');b.classList.add('active');
+  state.quotes=b.dataset.q;render();});});
+$('#swatches').querySelectorAll('.sw').forEach(s=>{s.addEventListener('click',()=>{
+  $('#swatches').querySelectorAll('.sw').forEach(x=>x.classList.remove('active'));
+  s.classList.add('active');state.color=s.dataset.c;$('#customcolor').value=s.dataset.c;render();});});
 $('#customcolor').addEventListener('input',e=>{
   $('#swatches').querySelectorAll('.sw').forEach(x=>x.classList.remove('active'));
-  state.color=e.target.value; render();
-});
+  state.color=e.target.value;render();});
 
 /* ---------- Imagen ---------- */
 const drop=$('#drop'), fileInput=$('#file');
 function loadImage(file){
   if(!file||!file.type.startsWith('image/'))return;
   const reader=new FileReader();
-  reader.onload=ev=>{
-    const im=new Image();
-    im.onload=()=>{
-      state.img=im;
-      $('#filename').textContent=file.name||'imagen pegada';
-      $('#filechip').style.display='flex';
-      render();
-    };
-    im.src=ev.target.result;
-  };
+  reader.onload=ev=>{const im=new Image();im.onload=()=>{state.img=im;
+    $('#filename').textContent=file.name||'imagen pegada';$('#filechip').style.display='flex';render();};
+    im.src=ev.target.result;};
   reader.readAsDataURL(file);
 }
 drop.addEventListener('click',()=>fileInput.click());
@@ -473,30 +402,22 @@ fileInput.addEventListener('change',e=>loadImage(e.target.files[0]));
 drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drag');});
 drop.addEventListener('dragleave',()=>drop.classList.remove('drag'));
 drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag');loadImage(e.dataTransfer.files[0]);});
-window.addEventListener('paste',e=>{
-  const items=e.clipboardData.items;
-  for(const it of items){ if(it.type.startsWith('image/')){loadImage(it.getAsFile());break;} }
-});
-$('#clearimg').addEventListener('click',()=>{
-  state.img=null; $('#filechip').style.display='none'; fileInput.value=''; render();
-});
+window.addEventListener('paste',e=>{const items=e.clipboardData.items;
+  for(const it of items){ if(it.type.startsWith('image/')){loadImage(it.getAsFile());break;} }});
+$('#clearimg').addEventListener('click',()=>{state.img=null;$('#filechip').style.display='none';fileInput.value='';render();});
 
-/* ---------- Descarga ---------- */
+/* ---------- Descargas ---------- */
 $('#download').addEventListener('click',()=>{
   render();
-  canvas.toBlob(blob=>{
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url; a.download='brinlez-cristal.png'; a.click();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-  },'image/png');
+  canvas.toBlob(blob=>{const url=URL.createObjectURL(blob);const a=document.createElement('a');
+    a.href=url;a.download='brinlez-cristal.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');
 });
+$('#batchBtn').addEventListener('click',generateBatch);
 
-/* ---------- Arranque (espera la tipografía) ---------- */
+/* ---------- Arranque ---------- */
 if (document.fonts && document.fonts.load){
   Promise.all([document.fonts.load('400 32px "JetBrains Mono"'),
-               document.fonts.load('700 24px "JetBrains Mono"')])
-    .then(render).catch(render);
+               document.fonts.load('700 24px "JetBrains Mono"')]).then(render).catch(render);
 }
 render();
 </script>
